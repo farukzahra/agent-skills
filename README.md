@@ -89,6 +89,16 @@ Search **LinkedIn Jobs** in the Cursor browser from the user's resume: remote / 
 - Remote roles abroad with fake-company triage
 - User will log in to LinkedIn manually in the browser tab (once)
 
+### hackerrank-solver
+
+Solve **public HackerRank training exercises** (Java, SQL, Python, etc.) autonomously in the user's logged-in Chrome session via **browse** MCP. Uses the active Ollama-backed OpenCode agent as the solver, validates solutions locally, saves runnable code + paste-ready answers under **`C:\repo\hackerrank`**, keeps simple history/state for pause/resume, and **never submits**. Supports requests like "resolva 10 exercícios de Java", "todos os exercícios fáceis de SQL", "continue de onde parou", "priorize maior pontuação" and "resolva durante as próximas duas horas".
+
+**Use when:**
+
+- User asks to solve HackerRank practice challenges
+- Continue a paused HackerRank run or prioritize by score/time budget
+- User wants solutions saved for manual review and submission
+
 ### instagram-chrome-post
 
 Publish Instagram posts via **real Chrome + Playwright CDP** (not Cursor browser MCP). Covers Chrome 136+ debug profile, manual login, account verification, JPEG upload, and Graph API as the long-term alternative.
