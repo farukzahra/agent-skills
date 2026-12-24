@@ -49,6 +49,7 @@ function run(cmd, args, opts = {}) {
     timeout: opts.timeout ?? DEFAULT_TIMEOUT,
     input: opts.input,
     cwd: opts.cwd,
+    env: opts.env ? { ...process.env, ...opts.env } : process.env,
     maxBuffer: 10 * 1024 * 1024,
     windowsHide: true,
   });
@@ -109,9 +110,13 @@ function runProgramTests({ source, language, tests, compileOnly, timeout, cwd, c
   let allOk = true;
   for (const t of tests) {
     const started = Date.now();
-    const r = run(command, args, { input: t.input, timeout, cwd });
+    // HackerRank's generated Algorithm templates write to the file named by OUTPUT_PATH.
+    const outputFile = path.join(os.tmpdir(), `hr-out-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.txt`);
+    fs.rmSync(outputFile, { force: true });
+    const r = run(command, args, { input: t.input, timeout, cwd, env: { OUTPUT_PATH: outputFile } });
     const elapsedMs = Date.now() - started;
     if (!r.ok) {
+      fs.rmSync(outputFile, { force: true });
       allOk = false;
       results.push({
         name: t.name, ok: false, ms: elapsedMs,
@@ -120,7 +125,15 @@ function runProgramTests({ source, language, tests, compileOnly, timeout, cwd, c
       });
       continue;
     }
-    const cmp = compareOutputs(r.stdout, t.output);
+    let actualOutput = r.stdout;
+    try {
+      if (fs.existsSync(outputFile)) {
+        const fromFile = fs.readFileSync(outputFile, 'utf8');
+        if (fromFile.trim().length) actualOutput = fromFile;
+      }
+    } catch { /* fall back to stdout */ }
+    fs.rmSync(outputFile, { force: true });
+    const cmp = compareOutputs(actualOutput, t.output);
     if (!cmp.match) allOk = false;
     results.push({
       name: t.name, ok: cmp.match, ms: elapsedMs,

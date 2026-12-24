@@ -7,7 +7,7 @@ Run the snippet below in the logged-in HackerRank tab through `tools.browse.eval
 ## Payload = `submission.txt`, not always `Solution.java`
 
 - **Locked skeleton** (`meta.hasLockedSkeleton === true`): HackerRank already injects the locked head/tail server-side. POST **only the unlocked portion** (`submission.txt`), e.g. the `Checker` class, `Bird` class, `MyCalculator` class or loop body. Posting the full skeleton + answer causes `Compilation error` (duplicate class/imports).
-- **No locked skeleton**: `submission.txt` is the full program; POST it.
+- **No locked skeleton / function-signature templates**: `submission.txt` is the full program; POST it. Algorithms challenges often ship `template.head` + `template.stub` + `template.tail` with a generated `main` that writes to `System.getenv("OUTPUT_PATH")` — keep that harness and submit the complete combined program. The local validator now sets `OUTPUT_PATH` to a temp file and uses that file (falling back to stdout) when comparing expected output.
 
 ## Snippet
 
@@ -121,3 +121,4 @@ Headers: `content-type: application/json`, `x-csrf-token: <meta[name="csrf-token
 - **Locale:** local Java can default to pt-BR/pt-PT and reject `3.68` with `InputMismatchException` on `Scanner.nextDouble()`. Add `scanner.useLocale(Locale.US)` or parse decimal strings explicitly.
 - **Parsing invalid ints:** `Scanner.nextInt()` may consume a numeric prefix of `23.323` unexpectedly; for "must be 32-bit int" exercises read tokens as `String` and use `Integer.parseInt` so `NumberFormatException` maps cleanly to `InputMismatchException`.
 - **Sample blocks:** some statements render sample input/output inside MathJax-styled HTML that leaks CSS text into the extracted sample. Clean those samples manually and write `tests.json`; use the statement examples when the extractor returns no samples.
+- **Algorithms harnesses:** function-signature templates (e.g. `Simple Array Sum`, `Compare the Triplets`) are fully editable and write output through `OUTPUT_PATH`, not stdout. Submit the whole combined `head + stub + tail` program; the validator handles `OUTPUT_PATH` locally.
