@@ -156,7 +156,7 @@ function findJavaMainClass(sourceText, sourceFile) {
   return path.basename(sourceFile, '.java') || 'Solution';
 }
 
-function validateJava({ dir, source, tests, compileOnly, timeout, args }) {
+function validateJava({ dir, source, tests, compileOnly, timeout, args, language = 'java' }) {
   const sourceText = fs.readFileSync(source, 'utf8');
   const mainClass = findJavaMainClass(sourceText, source);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hr-java-'));
@@ -165,7 +165,11 @@ function validateJava({ dir, source, tests, compileOnly, timeout, args }) {
   const javaFile = path.join(tmp, `${mainClass}.java`);
   fs.writeFileSync(javaFile, sourceText, 'utf8');
   try {
-    const compile = run('javac', ['-encoding', 'UTF-8', '-d', build, javaFile], { timeout, cwd: tmp });
+    // HackerRank's "java" language is Java 7 even though local JDK may be 8+.
+    const javacArgs = ['-encoding', 'UTF-8'];
+    if (language === 'java') javacArgs.push('-source', '7', '-target', '7', '-Xlint:-options');
+    javacArgs.push('-d', build, javaFile);
+    const compile = run('javac', javacArgs, { timeout, cwd: tmp });
     if (!compile.ok) {
       return {
         ok: false, language: 'java', phase: 'compile', compileError: true,
@@ -272,7 +276,7 @@ function main() {
   const timeout = Number(args.timeout) > 0 ? Number(args.timeout) : DEFAULT_TIMEOUT;
   let result;
   if (language === 'java' || language === 'java8' || language === 'java15') {
-    result = validateJava({ dir, source, tests, compileOnly, timeout, args });
+    result = validateJava({ dir, source, tests, compileOnly, timeout, args, language });
   } else if (language === 'python' || language === 'python3' || language === 'pypy' || language === 'pypy3') {
     const py = process.env.PYTHON || 'python';
     result = runProgramTests({ source, language, tests, compileOnly, timeout, cwd: dir, command: py, args: [source] });

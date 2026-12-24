@@ -99,6 +99,16 @@ Solve **public HackerRank training exercises** (Java, SQL, Python, etc.) autonom
 - Continue a paused HackerRank run or prioritize by score/time budget
 - User wants solutions saved for manual review and submission
 
+### hackerrank-solver
+
+Solve **public HackerRank training exercises** (Java, SQL, Python, etc.) autonomously in the user's logged-in Chrome session via **browse** MCP. Uses the active Ollama-backed OpenCode agent as the solver, validates solutions locally, saves runnable code + paste-ready answers under **`C:\repo\hackerrank`**, and keeps simple history/state for pause/resume. **Manual submission is the default**; when the user explicitly authorizes it, submits via the HackerRank REST API from the authenticated browser session and verifies `Accepted`. Supports requests like "resolva 10 exercícios de Java", "todos os exercícios fáceis de SQL", "continue de onde parou", "priorize maior pontuação", "resolva durante as próximas duas horas" and "pode submeter / aumente meu score".
+
+**Use when:**
+
+- User asks to solve HackerRank practice challenges
+- Continue a paused HackerRank run or prioritize by score/time budget
+- User wants solutions saved for manual review, or explicitly asks to submit them
+
 ### instagram-chrome-post
 
 Publish Instagram posts via **real Chrome + Playwright CDP** (not Cursor browser MCP). Covers Chrome 136+ debug profile, manual login, account verification, JPEG upload, and Graph API as the long-term alternative.
